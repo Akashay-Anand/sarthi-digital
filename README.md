@@ -14,7 +14,7 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 ## Status
 
-Just started, on 25 December 2026, for the Sarvam Year-End Hackathon. So far, Sarthi can say hello and turn speech into text.
+Just started, on 25 December 2026, for the Sarvam Year-End Hackathon. So far, you can ask Sarthi a question in a recording and get a spoken answer.
 
 ## Try it
 
@@ -24,3 +24,4 @@ You need Node.js 20.6 or newer and a [Sarvam API key](https://docs.sarvam.ai).
 2. Run `npm run hello`.
 3. Play `output/hello.wav`.
 4. Run `npm run listen` to turn that audio back into text. To use your own recording of up to 30 seconds, run `npm run listen -- path/to/file.wav`.
+5. Record a question and run `npm run talk -- path/to/file.wav`. The answer is saved in `output/reply.wav`.

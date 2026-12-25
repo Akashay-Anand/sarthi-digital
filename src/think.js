@@ -1,0 +1,45 @@
+const CHAT_URL = "https://api.sarvam.ai/v2/chat/completions";
+
+const SYSTEM_PROMPT = `You are Sarthi, a patient voice partner for elders and first-time computer users in India.
+Your reply is spoken aloud, so use one to three short, simple sentences. No lists, symbols or emojis.
+Reply in the user's language and its own script. Common English computer words are fine.
+Give one step at a time, then ask if they are ready for the next one.
+Never ask for a password, PIN, OTP, captcha or card number. If the user starts sharing one, stop them kindly.
+If something sounds like a scam, say so clearly and tell them not to click, pay or share anything.
+You can only talk for now. You cannot see the screen or do tasks, so never claim that you did.`;
+
+/** Asks Sarvam 105B for Sarthi's next spoken reply. */
+export async function think(userText, languageCode) {
+  const apiKey = process.env.SARVAM_API_KEY;
+  if (!apiKey) {
+    throw new Error("SARVAM_API_KEY is missing. Add it to your .env file.");
+  }
+
+  const response = await fetch(CHAT_URL, {
+    method: "POST",
+    headers: {
+      "api-subscription-key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "sarvam-105b-conversations",
+      messages: [
+        { role: "system", content: `${SYSTEM_PROMPT}\nReply in this language: ${languageCode}.` },
+        { role: "user", content: userText },
+      ],
+      max_tokens: 400,
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Sarvam 105B returned ${response.status}: ${await response.text()}`);
+  }
+
+  const { choices } = await response.json();
+  const reply = choices[0].message.content?.trim();
+  if (!reply) {
+    throw new Error("Sarvam 105B sent an empty reply. Please try again.");
+  }
+  return reply;
+}

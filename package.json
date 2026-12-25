@@ -9,6 +9,7 @@
   },
   "scripts": {
     "hello": "node --env-file=.env src/hello.js",
-    "listen": "node --env-file=.env src/transcribe.js"
+    "listen": "node --env-file=.env src/transcribe.js",
+    "talk": "node --env-file=.env src/talk.js"
   }
 }

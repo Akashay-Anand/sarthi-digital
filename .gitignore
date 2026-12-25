@@ -11,6 +11,9 @@ out/
 # Generated audio
 output/
 
+# test data
+input/
+
 # Logs and system files
 *.log
 .DS_Store
