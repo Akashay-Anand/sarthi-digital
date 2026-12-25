@@ -1,0 +1,13 @@
+{
+  "name": "sarthi-digital",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A voice partner on your computer screen that helps you in your own language.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "hello": "node --env-file=.env src/hello.js"
+  }
+}
