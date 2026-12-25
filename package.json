@@ -8,6 +8,7 @@
     "node": ">=20.6"
   },
   "scripts": {
-    "hello": "node --env-file=.env src/hello.js"
+    "hello": "node --env-file=.env src/hello.js",
+    "listen": "node --env-file=.env src/transcribe.js"
   }
 }
