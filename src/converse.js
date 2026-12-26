@@ -26,8 +26,12 @@ export async function converse(audio, fileName, history = []) {
   const reply = await think([...history, userMessage], replyLanguage);
   const speech = await speak(reply, replyLanguage);
 
-  history.push(userMessage, { role: "assistant", content: reply });
-  history.splice(0, history.length - MAX_HISTORY);
+  remember(history, userMessage, reply);
+  return { transcript, reply, speech, languageCode: replyLanguage };
+}
 
-  return { transcript, reply, speech };
+/** Adds one turn to the conversation and drops the oldest ones. */
+export function remember(history, userMessage, reply) {
+  history.push(userMessage, { role: "assistant", content: reply });
+  history.splice(0, Math.max(0, history.length - MAX_HISTORY));
 }

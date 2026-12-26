@@ -52,6 +52,7 @@ h1 {
 
 main {
   flex: 1;
+  border: 3px solid #fff;
   margin: 0 14px;
   padding: 16px;
   overflow-y: auto;
@@ -105,6 +106,36 @@ footer {
 button:focus-visible {
   outline: 4px solid #1f5fbf;
   outline-offset: 3px;
+}
+
+#check {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 2px solid #2b2620;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+#check:hover {
+  background: #f1dfb4;
+}
+
+#check:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+[data-verdict="scam"] main {
+  border-color: #c8331f;
+}
+
+[data-verdict="unsure"] main {
+  border-color: #d98a00;
 }
 
 [data-state="listening"] #talk {

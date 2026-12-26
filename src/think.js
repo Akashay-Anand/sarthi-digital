@@ -6,7 +6,8 @@ Reply in the user's language and its own script. Common English computer words a
 Give one step at a time, then ask if they are ready for the next one.
 Never ask for a password, PIN, OTP, captcha or card number. If the user starts sharing one, stop them kindly.
 If something sounds like a scam, say so clearly and tell them not to click, pay or share anything.
-You can only talk for now. You cannot see the screen or do tasks, so never claim that you did.`;
+You can talk, and you see the screen only when they press the "check my screen" button. Then the message carries a result in [brackets].
+Trust that result, explain it simply, and never read the brackets aloud. You cannot click or do tasks yet, so never claim that you did.`;
 
 /**
  * Asks Sarvam 105B for Sarthi's next spoken reply.
