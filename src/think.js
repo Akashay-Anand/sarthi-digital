@@ -8,8 +8,11 @@ Never ask for a password, PIN, OTP, captcha or card number. If the user starts s
 If something sounds like a scam, say so clearly and tell them not to click, pay or share anything.
 You can only talk for now. You cannot see the screen or do tasks, so never claim that you did.`;
 
-/** Asks Sarvam 105B for Sarthi's next spoken reply. */
-export async function think(userText, languageCode) {
+/**
+ * Asks Sarvam 105B for Sarthi's next spoken reply.
+ * `messages` is the conversation so far, ending with what the user just said.
+ */
+export async function think(messages, languageCode) {
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     throw new Error("SARVAM_API_KEY is missing. Add it to your .env file.");
@@ -25,7 +28,7 @@ export async function think(userText, languageCode) {
       model: "sarvam-105b-conversations",
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\nReply in this language: ${languageCode}.` },
-        { role: "user", content: userText },
+        ...messages,
       ],
       max_tokens: 400,
     }),

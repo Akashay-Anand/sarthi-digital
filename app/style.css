@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border: 2px solid #2b2620;
+  background: #fff4d9;
+  color: #2b2620;
+  font-family: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
+  user-select: none;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  -webkit-app-region: drag;
+}
+
+.face {
+  font-size: 28px;
+}
+
+h1 {
+  flex: 1;
+  font-size: 22px;
+}
+
+#close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  -webkit-app-region: no-drag;
+}
+
+#close:hover {
+  background: #f1dfb4;
+}
+
+main {
+  flex: 1;
+  margin: 0 14px;
+  padding: 16px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #fff;
+  line-height: 1.5;
+}
+
+#heard {
+  margin-bottom: 12px;
+  color: #6b6255;
+  font-size: 16px;
+}
+
+#reply {
+  font-size: 21px;
+}
+
+footer {
+  padding: 14px;
+  text-align: center;
+}
+
+#talk {
+  width: 84px;
+  height: 84px;
+  border: 0;
+  border-radius: 50%;
+  background: #2b2620;
+  cursor: pointer;
+  touch-action: none;
+}
+
+#talk svg {
+  width: 40px;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#talk path {
+  fill: none;
+}
+
+#talk:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 4px solid #1f5fbf;
+  outline-offset: 3px;
+}
+
+[data-state="listening"] #talk {
+  background: #c8331f;
+  box-shadow: 0 0 0 10px #c8331f33;
+}
+
+#status {
+  margin-top: 10px;
+  font-size: 17px;
+}

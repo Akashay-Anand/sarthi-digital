@@ -4,12 +4,17 @@
   "private": true,
   "description": "A voice partner on your computer screen that helps you in your own language.",
   "type": "module",
+  "main": "app/main.js",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22.12"
   },
   "scripts": {
+    "start": "electron .",
     "hello": "node --env-file=.env src/hello.js",
     "listen": "node --env-file=.env src/transcribe.js",
     "talk": "node --env-file=.env src/talk.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
   }
 }

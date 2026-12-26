@@ -14,14 +14,15 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 ## Status
 
-Just started, on 25 December 2026, for the Sarvam Year-End Hackathon. So far, you can ask Sarthi a question in a recording and get a spoken answer.
+Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud.
 
 ## Try it
 
-You need Node.js 20.6 or newer and a [Sarvam API key](https://docs.sarvam.ai).
+You need Node.js 22.12 or newer and a [Sarvam API key](https://docs.sarvam.ai).
 
 1. Copy `.env.example` to `.env` and add your key.
-2. Run `npm run hello`.
-3. Play `output/hello.wav`.
-4. Run `npm run listen` to turn that audio back into text. To use your own recording of up to 30 seconds, run `npm run listen -- path/to/file.wav`.
-5. Record a question and run `npm run talk -- path/to/file.wav`. The answer is saved in `output/reply.wav`.
+2. Run `npm install`.
+3. Run `npm start`.
+4. Hold the microphone button or the space bar, speak, then let go.
+
+To test with a recording instead, run `npm run talk -- path/to/file.wav`.

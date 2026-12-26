@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:"
+    />
+    <title>Sarthi</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <span class="face" aria-hidden="true">🙂</span>
+      <h1>Sarthi</h1>
+      <button id="close" type="button" aria-label="बंद करें (close)">✕</button>
+    </header>
+
+    <main aria-live="polite">
+      <p id="heard" hidden></p>
+      <p id="reply">नमस्ते! बटन दबाकर रखिए और अपनी बात बोलिए।</p>
+    </main>
+
+    <footer>
+      <button id="talk" type="button" aria-describedby="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+        </svg>
+      </button>
+      <p id="status"></p>
+    </footer>
+
+    <script type="module" src="window.js"></script>
+  </body>
+</html>

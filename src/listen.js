@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { basename, extname } from "node:path";
+import { extname } from "node:path";
 
 const STT_URL = "https://api.sarvam.ai/speech-to-text";
 
@@ -14,20 +13,21 @@ const AUDIO_TYPES = {
 /**
  * Turns a recording of up to 30 seconds into text with Sarvam's Saaras.
  * The language is detected, so the user never has to pick one.
+ * The file name is only used to tell which audio format it is.
  */
-export async function listen(filePath) {
+export async function listen(audio, fileName) {
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     throw new Error("SARVAM_API_KEY is missing. Add it to your .env file.");
   }
 
-  const type = AUDIO_TYPES[extname(filePath).toLowerCase()];
+  const type = AUDIO_TYPES[extname(fileName).toLowerCase()];
   if (!type) {
     throw new Error(`Use one of these audio files: ${Object.keys(AUDIO_TYPES).join(", ")}`);
   }
 
   const form = new FormData();
-  form.append("file", new Blob([await readFile(filePath)], { type }), basename(filePath));
+  form.append("file", new Blob([audio], { type }), fileName);
   form.append("model", "saaras:v4");
   form.append("mode", "codemix"); // keeps English words in English inside Hindi speech
   form.append("language_code", "unknown");
