@@ -14,7 +14,7 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 ## Status
 
-Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask, and fill in a practice form as you talk.
+Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask, and fill in a practice form as you talk. If a screen sharing app like AnyDesk is open beside a bank page, it warns you without being asked.
 
 - [Watch the 21 second demo](https://youtu.be/g0-0KEGTq9Y)
 - [Visit the website](https://sarthi-digital.pages.dev)
@@ -32,5 +32,7 @@ You need Node.js 22.12 or newer and a [Sarvam API key](https://docs.sarvam.ai).
 Sarthi looks at your screen only when you press that button. The picture goes to Sarvam to be read, and is not saved on your computer. Close anything private first.
 
 To fill in a form by talking, press "fill a form" and answer in your own words. Use made-up details. Sarthi reads your answers back, fills the form only after you say "haan", and never presses Submit. It leaves the Aadhaar number for you to type.
+
+To try the remote access alarm without installing AnyDesk, open `demo/bank-page.html` in your browser, then open a text file named `AnyDesk.txt`. Sarthi reads only the names of open windows, and those names stay on your computer.
 
 To test with a recording instead, run `npm run talk -- path/to/file.wav`.

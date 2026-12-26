@@ -1,14 +1,19 @@
-import { app, BrowserWindow, desktopCapturer, ipcMain, nativeImage, screen, session } from "electron";
+import { app, BrowserWindow, desktopCapturer, ipcMain, nativeImage, screen, session, shell } from "electron";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { checkScreen } from "../src/check-screen.js";
-import { converse } from "../src/converse.js";
+import { converse, remember } from "../src/converse.js";
 import { createFormTalk } from "../src/form-talk.js";
+import { alarmText, findRemoteAppNearBank } from "../src/guard.js";
+import { speak } from "../src/speak.js";
+import { fromHindi } from "../src/translate.js";
 import { fillForm, openForm, readFields } from "./form-window.js";
 
 const WIDTH = 360;
 const HEIGHT = 520;
 const MARGIN = 24;
 const MAX_SCREENSHOT_WIDTH = 1600;
+const GUARD_EVERY_MS = 4_000;
 
 const history = [];
 let languageCode = null; // follows the language the user last spoke
@@ -32,6 +37,7 @@ function createWindow() {
   window.setAlwaysOnTop(true, "floating");
   window.loadFile(join(import.meta.dirname, "index.html"));
   window.on("closed", () => app.quit());
+  return window;
 }
 
 // The API key stays in this process. The window only sends audio and gets the answer back.
@@ -102,6 +108,45 @@ function closeForm() {
   window?.destroy();
 }
 
+/**
+ * Keeps an eye on the names of the open windows, never their contents.
+ * The names stay on this computer. It warns once each time the danger appears.
+ */
+async function keepGuard(window) {
+  let warnedAbout = null;
+  while (!window.isDestroyed()) {
+    try {
+      const open = await desktopCapturer.getSources({
+        types: ["window"],
+        thumbnailSize: { width: 0, height: 0 }, // names only, no pictures
+      });
+      const appName = findRemoteAppNearBank(open.map(({ name }) => name));
+      if (appName && appName !== warnedAbout) raiseAlarm(window, appName);
+      warnedAbout = appName;
+    } catch (error) {
+      console.error(error);
+    }
+    await sleep(GUARD_EVERY_MS);
+  }
+}
+
+async function raiseAlarm(window, appName) {
+  const text = alarmText(appName);
+  shell.beep();
+  window.showInactive();
+  window.webContents.send("sarthi:alarm", { reply: text }); // on screen at once, voice follows
+
+  remember(history, { role: "user", content: `[Safety alarm: ${appName} and a bank page were open together.]` }, text);
+  try {
+    const language = languageCode ?? "hi-IN";
+    const reply = await fromHindi(text, language);
+    const speech = await speak(reply, language);
+    if (!window.isDestroyed()) window.webContents.send("sarthi:alarm", { reply, speech });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 /** Captures the screen Sarthi is on, with Sarthi's own window blanked out. */
 async function takeScreenshot(window) {
   const display = screen.getDisplayMatching(window.getBounds());
@@ -147,7 +192,8 @@ app.whenReady().then(() => {
     allow(permission === "media" && !details.mediaTypes?.includes("video"));
   });
 
-  createWindow();
+  const window = createWindow();
+  window.webContents.once("did-finish-load", () => keepGuard(window));
 });
 
 app.on("window-all-closed", () => app.quit());

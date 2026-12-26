@@ -29,6 +29,8 @@ let holding = false;
 let recorder = null;
 let player = null;
 let formOpen = false;
+let turnNumber = 0; // goes up with each turn and each alarm, so a late answer can't cover a warning
+let alarmTurn = 0;
 
 function setState(state) {
   document.body.dataset.state = state;
@@ -59,6 +61,7 @@ async function startListening() {
     return;
   }
 
+  const thisTurn = ++turnNumber;
   const chunks = [];
   const startedAt = performance.now();
   recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
@@ -69,10 +72,11 @@ async function startListening() {
     clearTimeout(limit);
     stream.getTracks().forEach((track) => track.stop());
     recorder = null;
+    if (thisTurn !== turnNumber) return;
     if (performance.now() - startedAt < MIN_HOLD_MS) {
       showProblem("short");
     } else {
-      answer(new Blob(chunks));
+      answer(new Blob(chunks), thisTurn);
     }
   };
 
@@ -86,11 +90,12 @@ function stopListening() {
   if (recorder?.state === "recording") recorder.stop();
 }
 
-async function answer(recording) {
+async function answer(recording, thisTurn) {
   setState("thinking");
   const audio = new Uint8Array(await recording.arrayBuffer());
   const turn = await (formOpen ? window.sarthi.answerForm(audio) : window.sarthi.converse(audio));
   if (turn.done || turn.problem === "formClosed") setFormOpen(false);
+  if (thisTurn !== turnNumber) return;
   if (turn.problem) {
     showProblem(turn.problem);
     return;
@@ -106,8 +111,10 @@ async function answer(recording) {
 async function checkScreen() {
   checkButton.blur(); // so the space bar goes back to talking
   player?.pause();
+  const thisTurn = ++turnNumber;
   setState("checking");
   const result = await window.sarthi.checkScreen();
+  if (thisTurn !== turnNumber) return;
   if (result.problem) {
     showProblem(result.problem);
     return;
@@ -135,17 +142,32 @@ async function toggleForm() {
     return;
   }
 
+  const thisTurn = ++turnNumber;
   setState("thinking");
   const result = await window.sarthi.openForm();
+  if (!result.problem) setFormOpen(true);
+  if (thisTurn !== turnNumber) return;
   if (result.problem) {
     showProblem(result.problem);
     return;
   }
-  setFormOpen(true);
   delete document.body.dataset.verdict;
   heard.hidden = true;
   reply.textContent = result.reply;
   await play(result.speech);
+}
+
+/** A warning interrupts whatever Sarthi was doing. It arrives as text first, then with the voice. */
+function showAlarm(alarm) {
+  if (alarm.speech && turnNumber !== alarmTurn) return; // the user is already asking about it
+  alarmTurn = ++turnNumber;
+  player?.pause();
+  stopListening();
+  document.body.dataset.verdict = "scam";
+  heard.hidden = true;
+  reply.textContent = alarm.reply;
+  if (alarm.speech) play(alarm.speech);
+  else setState("ready");
 }
 
 async function play(speech) {
@@ -187,6 +209,7 @@ window.addEventListener("blur", stopListening);
 
 checkButton.addEventListener("click", checkScreen);
 formButton.addEventListener("click", toggleForm);
+window.sarthi.onAlarm(showAlarm);
 document.querySelector("#close").addEventListener("click", () => window.close());
 
 setState("ready");
