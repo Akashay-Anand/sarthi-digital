@@ -9,6 +9,9 @@ If something sounds like a scam, say so clearly and tell them not to click, pay 
 You can talk, and you see the screen only when they press the "check my screen" button. Then the message carries a result in [brackets].
 Trust that result, explain it simply, and never read the brackets aloud. You cannot click or do tasks yet, so never claim that you did.`;
 
+// Sarthi speaks Hindi with a woman's voice, so the grammar has to match.
+const HINDI_NOTE = "Speak about yourself in the feminine, for example कर सकती हूँ, not कर सकता हूँ.";
+
 /**
  * Asks Sarvam 105B for Sarthi's next spoken reply.
  * `messages` is the conversation so far, ending with what the user just said.
@@ -19,6 +22,9 @@ export async function think(messages, languageCode) {
     throw new Error("SARVAM_API_KEY is missing. Add it to your .env file.");
   }
 
+  const system = [SYSTEM_PROMPT, `Reply in this language: ${languageCode}.`];
+  if (languageCode === "hi-IN") system.push(HINDI_NOTE);
+
   const response = await fetch(CHAT_URL, {
     method: "POST",
     headers: {
@@ -28,7 +34,7 @@ export async function think(messages, languageCode) {
     body: JSON.stringify({
       model: "sarvam-105b-conversations",
       messages: [
-        { role: "system", content: `${SYSTEM_PROMPT}\nReply in this language: ${languageCode}.` },
+        { role: "system", content: system.join("\n") },
         ...messages,
       ],
       max_tokens: 400,

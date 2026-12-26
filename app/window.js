@@ -3,10 +3,10 @@ const MAX_HOLD_MS = 28_000; // Saaras accepts up to 30 seconds
 
 const STATUS = {
   ready: "दबाकर बोलिए (hold to talk)",
-  listening: "सुन रहा हूँ… (listening)",
-  thinking: "सोच रहा हूँ… (thinking)",
-  checking: "स्क्रीन देख रहा हूँ… (checking)",
-  speaking: "बोल रहा हूँ… (speaking)",
+  listening: "सुन रही हूँ… (listening)",
+  thinking: "सोच रही हूँ… (thinking)",
+  checking: "स्क्रीन देख रही हूँ… (checking)",
+  speaking: "बोल रही हूँ… (speaking)",
 };
 
 const PROBLEMS = {

@@ -1,5 +1,9 @@
 const TTS_URL = "https://api.sarvam.ai/text-to-speech";
 
+// Roopa is a Hindi voice. The other languages keep Bulbul's default voice for now.
+const SPEAKERS = { "hi-IN": "roopa_hi_companion" };
+const DEFAULT_SPEAKER = "shubh_enhi_ads";
+
 /** Turns text into speech with Sarvam's Bulbul. Returns WAV audio as a Buffer. */
 export async function speak(text, languageCode = "hi-IN") {
   const apiKey = process.env.SARVAM_API_KEY;
@@ -17,7 +21,7 @@ export async function speak(text, languageCode = "hi-IN") {
       text,
       language_code: languageCode,
       model: "bulbul:v4-flash",
-      speaker: "shubh_enhi_ads",
+      speaker: SPEAKERS[languageCode] ?? DEFAULT_SPEAKER,
     }),
     signal: AbortSignal.timeout(30_000),
   });
