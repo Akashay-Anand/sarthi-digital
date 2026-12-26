@@ -16,6 +16,9 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask.
 
+- [Watch the 21 second demo](https://youtu.be/g0-0KEGTq9Y)
+- [Visit the website](https://sarthi-digital.pages.dev)
+
 ## Try it
 
 You need Node.js 22.12 or newer and a [Sarvam API key](https://docs.sarvam.ai).
