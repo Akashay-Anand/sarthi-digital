@@ -13,7 +13,23 @@ const QUESTIONS = {
  * Asks Sarvam Prism how likely each risk is, given a description of the screen.
  * Returns a number from 0 to 1 for every question above.
  */
-export async function judge(description) {
+export function judge(description) {
+  return decide(description, QUESTIONS);
+}
+
+/** Checks for a clear "haan" before Sarthi does anything. Returns true only when Prism is sure. */
+export async function saidYes(question, answer) {
+  const { yes } = await decide(
+    { question, answer },
+    {
+      yes: "Does the answer clearly say yes to the question, with no correction, doubt or request to wait?",
+    },
+  );
+  return yes >= 0.8;
+}
+
+/** Sends yes or no questions to Prism. Returns the chance of "yes" for each one. */
+async function decide(state, questions) {
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     throw new Error("SARVAM_API_KEY is missing. Add it to your .env file.");
@@ -27,9 +43,9 @@ export async function judge(description) {
     },
     body: JSON.stringify({
       model: "sarvam-prism",
-      state: description,
+      state,
       questions: Object.fromEntries(
-        Object.entries(QUESTIONS).map(([id, instructions]) => [id, { type: "noul", instructions }]),
+        Object.entries(questions).map(([id, instructions]) => [id, { type: "noul", instructions }]),
       ),
     }),
     signal: AbortSignal.timeout(30_000),
@@ -40,5 +56,5 @@ export async function judge(description) {
   }
 
   const { answers } = await response.json();
-  return Object.fromEntries(Object.keys(QUESTIONS).map((id) => [id, answers[id].noul]));
+  return Object.fromEntries(Object.keys(questions).map((id) => [id, answers[id].noul]));
 }

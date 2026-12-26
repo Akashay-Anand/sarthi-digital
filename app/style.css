@@ -108,10 +108,15 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-#check {
-  width: 100%;
+.tasks {
+  display: flex;
+  gap: 8px;
   margin-top: 12px;
-  padding: 10px;
+}
+
+.tasks button {
+  flex: 1;
+  padding: 8px;
   border: 2px solid #2b2620;
   border-radius: 12px;
   background: none;
@@ -121,11 +126,16 @@ button:focus-visible {
   cursor: pointer;
 }
 
-#check:hover {
+.tasks small {
+  display: block;
+  font-size: 14px;
+}
+
+.tasks button:hover {
   background: #f1dfb4;
 }
 
-#check:disabled {
+.tasks button:disabled {
   opacity: 0.45;
   cursor: default;
 }

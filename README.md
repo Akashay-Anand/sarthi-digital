@@ -14,7 +14,7 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 ## Status
 
-Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask.
+Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask, and fill in a practice form as you talk.
 
 - [Watch the 21 second demo](https://youtu.be/g0-0KEGTq9Y)
 - [Visit the website](https://sarthi-digital.pages.dev)
@@ -30,5 +30,7 @@ You need Node.js 22.12 or newer and a [Sarvam API key](https://docs.sarvam.ai).
 5. Open `demo/kyc-message.html`, a made-up scam message, and press "check my screen".
 
 Sarthi looks at your screen only when you press that button. The picture goes to Sarvam to be read, and is not saved on your computer. Close anything private first.
+
+To fill in a form by talking, press "fill a form" and answer in your own words. Use made-up details. Sarthi reads your answers back, fills the form only after you say "haan", and never presses Submit. It leaves the Aadhaar number for you to type.
 
 To test with a recording instead, run `npm run talk -- path/to/file.wav`.

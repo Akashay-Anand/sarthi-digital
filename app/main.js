@@ -2,6 +2,8 @@ import { app, BrowserWindow, desktopCapturer, ipcMain, nativeImage, screen, sess
 import { join } from "node:path";
 import { checkScreen } from "../src/check-screen.js";
 import { converse } from "../src/converse.js";
+import { createFormTalk } from "../src/form-talk.js";
+import { fillForm, openForm, readFields } from "./form-window.js";
 
 const WIDTH = 360;
 const HEIGHT = 520;
@@ -9,7 +11,8 @@ const MARGIN = 24;
 const MAX_SCREENSHOT_WIDTH = 1600;
 
 const history = [];
-let languageCode = "hi-IN"; // follows the language the user last spoke
+let languageCode = null; // follows the language the user last spoke
+let form = null; // the open form window and its conversation
 
 function createWindow() {
   const { workArea } = screen.getPrimaryDisplay();
@@ -28,6 +31,7 @@ function createWindow() {
   });
   window.setAlwaysOnTop(true, "floating");
   window.loadFile(join(import.meta.dirname, "index.html"));
+  window.on("closed", () => app.quit());
 }
 
 // The API key stays in this process. The window only sends audio and gets the answer back.
@@ -47,12 +51,56 @@ ipcMain.handle("sarthi:converse", async (_event, audio) => {
 ipcMain.handle("sarthi:check-screen", async (event) => {
   try {
     const image = await takeScreenshot(BrowserWindow.fromWebContents(event.sender));
-    return (await checkScreen(image, languageCode, history)) ?? { problem: "nothing" };
+    return (await checkScreen(image, languageCode ?? "hi-IN", history)) ?? { problem: "nothing" };
   } catch (error) {
     console.error(error);
     return { problem: "failed" };
   }
 });
+
+ipcMain.handle("sarthi:open-form", async (event) => {
+  try {
+    closeForm();
+    const window = await openForm(screen.getPrimaryDisplay().workArea);
+    const opened = { window, talk: createFormTalk(await readFields(window), languageCode) };
+    window.on("closed", () => {
+      if (form === opened) form = null;
+    });
+    form = opened;
+    BrowserWindow.fromWebContents(event.sender).focus(); // so the space bar still talks to Sarthi
+    return await opened.talk.start();
+  } catch (error) {
+    console.error(error);
+    closeForm();
+    return { problem: "failed" };
+  }
+});
+
+ipcMain.handle("sarthi:answer-form", async (_event, audio) => {
+  const current = form;
+  if (!current) return { problem: "formClosed" };
+  try {
+    const turn = await current.talk.answer(audio);
+    if (!turn) return { problem: "silence" };
+    if (current !== form) return { problem: "formClosed" };
+    if (!turn.fill) return turn;
+
+    await fillForm(current.window, turn.fill);
+    form = null; // the form stays open for the user to check and submit
+    return { transcript: turn.transcript, reply: turn.reply, speech: turn.speech, done: true };
+  } catch (error) {
+    console.error(error);
+    return { problem: "failed" };
+  }
+});
+
+ipcMain.handle("sarthi:close-form", closeForm);
+
+function closeForm() {
+  const window = form?.window;
+  form = null;
+  window?.destroy();
+}
 
 /** Captures the screen Sarthi is on, with Sarthi's own window blanked out. */
 async function takeScreenshot(window) {

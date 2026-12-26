@@ -13,12 +13,14 @@ const PROBLEMS = {
   short: "बटन को दबाकर रखिए, बोलिए, फिर छोड़िए।",
   silence: "मुझे कुछ सुनाई नहीं दिया। एक बार फिर बोलिए।",
   nothing: "स्क्रीन पर कोई मैसेज नहीं दिखा। मैसेज खोलकर फिर कोशिश कीजिए।",
+  formClosed: "फ़ॉर्म बंद हो गया है। फिर से शुरू करने के लिए नीचे का बटन दबाइए।",
   failed: "अभी जवाब नहीं मिल पाया। थोड़ी देर बाद फिर कोशिश कीजिए।",
   microphone: "माइक नहीं चल रहा है। कृपया माइक चालू कीजिए।",
 };
 
 const talkButton = document.querySelector("#talk");
 const checkButton = document.querySelector("#check");
+const formButton = document.querySelector("#form");
 const heard = document.querySelector("#heard");
 const reply = document.querySelector("#reply");
 const status = document.querySelector("#status");
@@ -26,12 +28,14 @@ const status = document.querySelector("#status");
 let holding = false;
 let recorder = null;
 let player = null;
+let formOpen = false;
 
 function setState(state) {
   document.body.dataset.state = state;
   status.textContent = STATUS[state];
   talkButton.disabled = state === "thinking" || state === "checking";
   checkButton.disabled = talkButton.disabled || state === "listening";
+  formButton.disabled = checkButton.disabled;
 }
 
 function showProblem(problem) {
@@ -84,7 +88,9 @@ function stopListening() {
 
 async function answer(recording) {
   setState("thinking");
-  const turn = await window.sarthi.converse(new Uint8Array(await recording.arrayBuffer()));
+  const audio = new Uint8Array(await recording.arrayBuffer());
+  const turn = await (formOpen ? window.sarthi.answerForm(audio) : window.sarthi.converse(audio));
+  if (turn.done || turn.problem === "formClosed") setFormOpen(false);
   if (turn.problem) {
     showProblem(turn.problem);
     return;
@@ -108,6 +114,35 @@ async function checkScreen() {
   }
 
   document.body.dataset.verdict = result.verdict;
+  heard.hidden = true;
+  reply.textContent = result.reply;
+  await play(result.speech);
+}
+
+function setFormOpen(open) {
+  formOpen = open;
+  formButton.firstChild.data = open ? "फ़ॉर्म बंद कीजिए" : "फ़ॉर्म भरिए";
+  formButton.lastElementChild.textContent = open ? "stop the form" : "fill a form";
+}
+
+async function toggleForm() {
+  formButton.blur();
+  player?.pause();
+  if (formOpen) {
+    await window.sarthi.closeForm();
+    setFormOpen(false);
+    showProblem("formClosed");
+    return;
+  }
+
+  setState("thinking");
+  const result = await window.sarthi.openForm();
+  if (result.problem) {
+    showProblem(result.problem);
+    return;
+  }
+  setFormOpen(true);
+  delete document.body.dataset.verdict;
   heard.hidden = true;
   reply.textContent = result.reply;
   await play(result.speech);
@@ -141,7 +176,7 @@ talkButton.addEventListener("pointercancel", stopListening);
 
 // The space bar works like the button.
 window.addEventListener("keydown", (event) => {
-  if (event.code !== "Space" || ["close", "check"].includes(event.target.id)) return;
+  if (event.code !== "Space" || ["close", "check", "form"].includes(event.target.id)) return;
   event.preventDefault();
   if (!event.repeat) startListening();
 });
@@ -151,6 +186,7 @@ window.addEventListener("keyup", (event) => {
 window.addEventListener("blur", stopListening);
 
 checkButton.addEventListener("click", checkScreen);
+formButton.addEventListener("click", toggleForm);
 document.querySelector("#close").addEventListener("click", () => window.close());
 
 setState("ready");

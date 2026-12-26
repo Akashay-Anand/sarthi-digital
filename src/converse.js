@@ -3,7 +3,7 @@ import { speak } from "./speak.js";
 import { think } from "./think.js";
 
 // Saaras understands more languages than Bulbul can speak, so the rest get a Hindi reply.
-const SPOKEN_LANGUAGES = new Set([
+export const SPOKEN_LANGUAGES = new Set([
   "bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN",
   "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN",
 ]);

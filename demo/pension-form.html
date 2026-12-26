@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- A practice form for trying Sarthi. It is not a real application and sends nothing. -->
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"
+    />
+    <title>Practice pension form</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #e8eef2;
+        color: #1d2b36;
+        font: 19px/1.5 "Nirmala UI", system-ui, sans-serif;
+      }
+      form {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px;
+        border-radius: 16px;
+        background: #fff;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+      }
+      label {
+        display: block;
+        margin-top: 18px;
+        font-weight: 600;
+      }
+      small {
+        font-size: 16px;
+        font-weight: 400;
+      }
+      input,
+      select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 4px;
+        padding: 10px 12px;
+        border: 2px solid #9fb0bd;
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+      }
+      .filled {
+        border-color: #1c7c3f;
+        background: #eaf7ee;
+      }
+      button {
+        margin-top: 24px;
+        padding: 12px 28px;
+        border: 0;
+        border-radius: 8px;
+        background: #1d5fa8;
+        color: #fff;
+        font: inherit;
+      }
+      output {
+        display: block;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <form>
+      <h1>वृद्धावस्था पेंशन आवेदन</h1>
+      <small>Old age pension application (practice only)</small>
+
+      <label data-say="पूरा नाम">पूरा नाम <small>Full name</small>
+        <input name="fullName" maxlength="60" required />
+      </label>
+      <label data-say="उम्र">उम्र <small>Age</small>
+        <input name="age" type="number" min="60" max="120" required />
+      </label>
+      <label data-say="गाँव या शहर">गाँव या शहर <small>Village or town</small>
+        <input name="village" maxlength="60" required />
+      </label>
+      <label data-say="मोबाइल नंबर">मोबाइल नंबर <small>Mobile number</small>
+        <input name="mobile" type="tel" pattern="[6-9][0-9]{9}" required />
+      </label>
+      <label data-say="पेंशन बैंक में चाहिए या डाकघर में">पेंशन कहाँ चाहिए <small>Receive pension at</small>
+        <select name="payAt" required>
+          <option value="">चुनिए (choose)</option>
+          <option value="Bank">बैंक (Bank)</option>
+          <option value="Post office">डाकघर (Post office)</option>
+        </select>
+      </label>
+      <label data-say="आधार नंबर" data-private>आधार नंबर <small>Aadhaar number</small>
+        <input name="aadhaar" autocomplete="off" />
+      </label>
+
+      <button>जमा कीजिए (Submit)</button>
+      <output></output>
+    </form>
+    <script>
+      document.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector("output").textContent =
+          "यह अभ्यास था। कुछ भी भेजा नहीं गया। (Practice only. Nothing was sent.)";
+      });
+    </script>
+  </body>
+</html>
