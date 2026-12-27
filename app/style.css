@@ -131,10 +131,6 @@ button:focus-visible {
   font-size: 14px;
 }
 
-#letter {
-  grid-column: span 2;
-}
-
 .tasks button:hover {
   background: #f1dfb4;
 }

@@ -16,6 +16,7 @@ const PROBLEMS = {
   nothing: "स्क्रीन पर कोई मैसेज नहीं दिखा। मैसेज खोलकर फिर कोशिश कीजिए।",
   unreadable: "यह चिट्ठी मुझसे पढ़ी नहीं गई। अच्छी रोशनी में साफ़ फ़ोटो लेकर फिर कोशिश कीजिए।",
   formClosed: "फ़ॉर्म बंद हो गया है। फिर से शुरू करने के लिए नीचे का बटन दबाइए।",
+  guideStopped: "ठीक है, रुक गई। फिर से पूछने के लिए नीचे का बटन दबाइए।",
   failed: "अभी जवाब नहीं मिल पाया। थोड़ी देर बाद फिर कोशिश कीजिए।",
   microphone: "माइक नहीं चल रहा है। कृपया माइक चालू कीजिए।",
 };
@@ -24,6 +25,7 @@ const talkButton = document.querySelector("#talk");
 const checkButton = document.querySelector("#check");
 const formButton = document.querySelector("#form");
 const letterButton = document.querySelector("#letter");
+const guideButton = document.querySelector("#guide");
 const heard = document.querySelector("#heard");
 const reply = document.querySelector("#reply");
 const status = document.querySelector("#status");
@@ -31,7 +33,7 @@ const status = document.querySelector("#status");
 let holding = false;
 let recorder = null;
 let player = null;
-let formOpen = false;
+let mode = null; // "form" or "guide" while one is on, and then the mic answers it
 let turnNumber = 0; // goes up with each turn and each alarm, so a late answer can't cover a warning
 let alarmTurn = 0;
 
@@ -42,6 +44,7 @@ function setState(state) {
   checkButton.disabled = talkButton.disabled || state === "listening";
   formButton.disabled = checkButton.disabled;
   letterButton.disabled = checkButton.disabled;
+  guideButton.disabled = checkButton.disabled;
 }
 
 function showProblem(problem) {
@@ -95,10 +98,11 @@ function stopListening() {
 }
 
 async function answer(recording, thisTurn) {
-  setState("thinking");
+  setState(mode === "guide" ? "checking" : "thinking");
   const audio = new Uint8Array(await recording.arrayBuffer());
-  const turn = await (formOpen ? window.sarthi.answerForm(audio) : window.sarthi.converse(audio));
-  if (turn.done || turn.problem === "formClosed") setFormOpen(false);
+  const { answerForm, answerGuide, converse } = window.sarthi;
+  const turn = await ({ form: answerForm, guide: answerGuide }[mode] ?? converse)(audio);
+  if (turn.done || turn.problem === "formClosed" || turn.problem === "guideStopped") setMode(null);
   if (thisTurn !== turnNumber) return;
   if (turn.problem) {
     showProblem(turn.problem);
@@ -106,6 +110,7 @@ async function answer(recording, thisTurn) {
   }
 
   delete document.body.dataset.verdict;
+  if (turn.verdict) document.body.dataset.verdict = turn.verdict;
   heard.textContent = `आपने कहा: ${turn.transcript}`;
   heard.hidden = false;
   reply.textContent = turn.reply;
@@ -157,26 +162,49 @@ async function readLetter() {
   await play(result.speech);
 }
 
-function setFormOpen(open) {
-  formOpen = open;
-  formButton.firstChild.data = open ? "फ़ॉर्म बंद कीजिए" : "फ़ॉर्म भरिए";
-  formButton.lastElementChild.textContent = open ? "stop the form" : "fill a form";
+function setMode(next) {
+  mode = next;
+  setLabel(formButton, mode === "form" ? ["फ़ॉर्म बंद कीजिए", "stop the form"] : ["फ़ॉर्म भरिए", "fill a form"]);
+  setLabel(guideButton, mode === "guide" ? ["अब रुकिए", "stop showing"] : ["कहाँ दबाऊँ?", "show me where"]);
+}
+
+function setLabel(button, [hindi, english]) {
+  button.firstChild.data = hindi;
+  button.lastElementChild.textContent = english;
 }
 
 async function toggleForm() {
   formButton.blur();
-  player?.pause();
-  if (formOpen) {
+  if (mode === "form") {
     await window.sarthi.closeForm();
-    setFormOpen(false);
-    showProblem("formClosed");
-    return;
+    stopMode("formClosed");
+  } else {
+    startMode("form", window.sarthi.openForm);
   }
+}
 
+async function toggleGuide() {
+  guideButton.blur();
+  if (mode === "guide") {
+    await window.sarthi.stopGuide();
+    stopMode("guideStopped");
+  } else {
+    startMode("guide", window.sarthi.startGuide);
+  }
+}
+
+function stopMode(message) {
+  player?.pause();
+  setMode(null);
+  showProblem(message);
+}
+
+async function startMode(next, start) {
+  player?.pause();
   const thisTurn = ++turnNumber;
   setState("thinking");
-  const result = await window.sarthi.openForm();
-  if (!result.problem) setFormOpen(true);
+  const result = await start();
+  setMode(result.problem ? null : next);
   if (thisTurn !== turnNumber) return;
   if (result.problem) {
     showProblem(result.problem);
@@ -229,7 +257,7 @@ talkButton.addEventListener("pointercancel", stopListening);
 
 // The space bar works like the button.
 window.addEventListener("keydown", (event) => {
-  if (event.code !== "Space" || ["close", "check", "form", "letter"].includes(event.target.id)) return;
+  if (event.code !== "Space" || ["close", "check", "form", "letter", "guide"].includes(event.target.id)) return;
   event.preventDefault();
   if (!event.repeat) startListening();
 });
@@ -241,6 +269,7 @@ window.addEventListener("blur", stopListening);
 checkButton.addEventListener("click", checkScreen);
 formButton.addEventListener("click", toggleForm);
 letterButton.addEventListener("click", readLetter);
+guideButton.addEventListener("click", toggleGuide);
 window.sarthi.onAlarm(showAlarm);
 document.querySelector("#close").addEventListener("click", () => window.close());
 

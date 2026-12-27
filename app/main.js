@@ -5,11 +5,13 @@ import { checkScreen } from "../src/check-screen.js";
 import { converse, remember } from "../src/converse.js";
 import { explainLetter } from "../src/explain-letter.js";
 import { createFormTalk } from "../src/form-talk.js";
+import { createGuide } from "../src/guide.js";
 import { alarmText, findRemoteAppNearBank } from "../src/guard.js";
 import { DOCUMENT_EXTENSIONS } from "../src/read-document.js";
 import { speak } from "../src/speak.js";
 import { fromHindi } from "../src/translate.js";
 import { fillForm, openForm, readFields } from "./form-window.js";
+import { hidePointer, showPointer } from "./pointer.js";
 
 const WIDTH = 360;
 const HEIGHT = 590;
@@ -19,6 +21,8 @@ const GUARD_EVERY_MS = 4_000;
 
 const history = [];
 let languageCode = null; // follows the language the user last spoke
+let guide = null; // the "show me where" conversation, while it is on
+let alarms = 0;
 let letterPath = null; // the letter the user picked last
 let form = null; // the open form window and its conversation
 
@@ -91,6 +95,8 @@ ipcMain.handle("sarthi:read-letter", async () => {
 ipcMain.handle("sarthi:open-form", async (event) => {
   try {
     closeForm();
+    guide = null;
+    hidePointer();
     const window = await openForm(screen.getPrimaryDisplay().workArea);
     const opened = { window, talk: createFormTalk(await readFields(window), languageCode) };
     window.on("closed", () => {
@@ -126,6 +132,45 @@ ipcMain.handle("sarthi:answer-form", async (_event, audio) => {
 
 ipcMain.handle("sarthi:close-form", closeForm);
 
+ipcMain.handle("sarthi:start-guide", async (event) => {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  closeForm();
+  hidePointer();
+  const started = createGuide(() => takeScreenshot(window), languageCode);
+  guide = started;
+  try {
+    return await started.start();
+  } catch (error) {
+    console.error(error);
+    guide = null;
+    return { problem: "failed" };
+  }
+});
+
+ipcMain.handle("sarthi:answer-guide", async (event, audio) => {
+  const current = guide;
+  if (!current) return { problem: "guideStopped" };
+  const alarmsBefore = alarms;
+  const display = screen.getDisplayMatching(BrowserWindow.fromWebContents(event.sender).getBounds());
+  try {
+    const turn = await current.answer(audio);
+    if (!turn) return { problem: "silence" };
+    languageCode = turn.languageCode;
+    if (turn.done) guide = null;
+    // Never point at anything once an alarm has gone off.
+    if (turn.box && current === guide && alarms === alarmsBefore) await showPointer(turn.box, display);
+    return turn;
+  } catch (error) {
+    console.error(error);
+    return { problem: "failed" };
+  }
+});
+
+ipcMain.handle("sarthi:stop-guide", () => {
+  guide = null;
+  hidePointer();
+});
+
 function closeForm() {
   const window = form?.window;
   form = null;
@@ -156,6 +201,8 @@ async function keepGuard(window) {
 
 async function raiseAlarm(window, appName) {
   const text = alarmText(appName);
+  alarms += 1;
+  hidePointer();
   shell.beep();
   window.showInactive();
   window.webContents.send("sarthi:alarm", { reply: text }); // on screen at once, voice follows
@@ -173,6 +220,7 @@ async function raiseAlarm(window, appName) {
 
 /** Captures the screen Sarthi is on, with Sarthi's own window blanked out. */
 async function takeScreenshot(window) {
+  if (hidePointer()) await sleep(200); // let the ring disappear first
   const display = screen.getDisplayMatching(window.getBounds());
   const width = Math.min(display.size.width * display.scaleFactor, MAX_SCREENSHOT_WIDTH);
   const height = (width * display.size.height) / display.size.width;
