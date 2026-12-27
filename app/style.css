@@ -109,13 +109,13 @@ button:focus-visible {
 }
 
 .tasks {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 12px;
 }
 
 .tasks button {
-  flex: 1;
   padding: 8px;
   border: 2px solid #2b2620;
   border-radius: 12px;
@@ -129,6 +129,10 @@ button:focus-visible {
 .tasks small {
   display: block;
   font-size: 14px;
+}
+
+#letter {
+  grid-column: span 2;
 }
 
 .tasks button:hover {

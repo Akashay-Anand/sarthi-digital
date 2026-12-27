@@ -1,22 +1,25 @@
-import { app, BrowserWindow, desktopCapturer, ipcMain, nativeImage, screen, session, shell } from "electron";
+import { app, BrowserWindow, desktopCapturer, dialog, ipcMain, nativeImage, screen, session, shell } from "electron";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { checkScreen } from "../src/check-screen.js";
 import { converse, remember } from "../src/converse.js";
+import { explainLetter } from "../src/explain-letter.js";
 import { createFormTalk } from "../src/form-talk.js";
 import { alarmText, findRemoteAppNearBank } from "../src/guard.js";
+import { DOCUMENT_EXTENSIONS } from "../src/read-document.js";
 import { speak } from "../src/speak.js";
 import { fromHindi } from "../src/translate.js";
 import { fillForm, openForm, readFields } from "./form-window.js";
 
 const WIDTH = 360;
-const HEIGHT = 520;
+const HEIGHT = 590;
 const MARGIN = 24;
 const MAX_SCREENSHOT_WIDTH = 1600;
 const GUARD_EVERY_MS = 4_000;
 
 const history = [];
 let languageCode = null; // follows the language the user last spoke
+let letterPath = null; // the letter the user picked last
 let form = null; // the open form window and its conversation
 
 function createWindow() {
@@ -58,6 +61,27 @@ ipcMain.handle("sarthi:check-screen", async (event) => {
   try {
     const image = await takeScreenshot(BrowserWindow.fromWebContents(event.sender));
     return (await checkScreen(image, languageCode ?? "hi-IN", history)) ?? { problem: "nothing" };
+  } catch (error) {
+    console.error(error);
+    return { problem: "failed" };
+  }
+});
+
+// The user picks the letter themselves. Sarthi can't look through their files.
+ipcMain.handle("sarthi:pick-letter", async (event) => {
+  const { filePaths } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: "चिट्ठी की फ़ोटो या PDF चुनिए (choose a letter)",
+    properties: ["openFile"],
+    filters: [{ name: "Photo or PDF", extensions: DOCUMENT_EXTENSIONS }],
+  });
+  letterPath = filePaths[0] ?? null;
+  return letterPath !== null;
+});
+
+ipcMain.handle("sarthi:read-letter", async () => {
+  if (!letterPath) return { problem: "unreadable" };
+  try {
+    return (await explainLetter(letterPath, languageCode ?? "hi-IN", history)) ?? { problem: "unreadable" };
   } catch (error) {
     console.error(error);
     return { problem: "failed" };
