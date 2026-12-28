@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- A made-up pension website for trying "show me where". Nothing on it is real or sent anywhere. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Practice Pension Portal</title>
+    <style>
+      body {
+        margin: 0;
+        background: #eef2f5;
+        color: #1d2b36;
+        font: 18px/1.5 system-ui, sans-serif;
+      }
+      header {
+        padding: 20px 40px;
+        background: #24506b;
+        color: #fff;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        padding: 12px 40px;
+        background: #fff;
+      }
+      main {
+        max-width: 640px;
+        padding: 24px 40px;
+      }
+      button {
+        padding: 8px 16px;
+        border: 1px solid #24506b;
+        border-radius: 6px;
+        background: #fff;
+        color: #24506b;
+        font: inherit;
+        cursor: pointer;
+      }
+      select {
+        padding: 8px;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Practice Pension Portal</h1>
+      Not a real website
+    </header>
+    <nav>
+      <button data-page="home">Home</button>
+      <button data-page="services">Pensioner Services</button>
+      <button data-page="notices">Notices</button>
+      <button data-page="contact">Contact</button>
+    </nav>
+    <main>
+      <section id="home">
+        <h2>Welcome</h2>
+        <p>Choose a section from the menu above.</p>
+      </section>
+      <section id="services" hidden>
+        <h2>Pensioner Services</h2>
+        <p><button>Update address</button></p>
+        <p><button data-page="slip">Pension slip</button></p>
+        <p><button>Family details</button></p>
+      </section>
+      <section id="slip" hidden>
+        <h2>Pension slip</h2>
+        <p>
+          <label>Month
+            <select>
+              <option>December 2026</option>
+              <option>November 2026</option>
+            </select>
+          </label>
+        </p>
+        <p><button data-page="ready">View slip</button></p>
+      </section>
+      <section id="ready" hidden>
+        <h2>Your pension slip is ready</h2>
+        <p>Name: Ram Prasad<br />Pension: ₹1,000<br />Status: Paid</p>
+        <p>This was only practice.</p>
+      </section>
+      <section id="notices" hidden>
+        <h2>Notices</h2>
+        <p>There are no new notices.</p>
+      </section>
+      <section id="contact" hidden>
+        <h2>Contact</h2>
+        <p>Practice Pension Office, Monday to Friday, 10 am to 4 pm.</p>
+      </section>
+    </main>
+    <script>
+      document.addEventListener("click", ({ target }) => {
+        const page = target.dataset.page;
+        if (!page) return;
+        for (const section of document.querySelectorAll("section")) section.hidden = section.id !== page;
+      });
+    </script>
+  </body>
+</html>

@@ -39,4 +39,8 @@ To be shown where to click, open `demo/pension-site.html`, press "show me where"
 
 To try the remote access alarm without installing AnyDesk, open `demo/bank-page.html` in your browser, then open a text file named `AnyDesk.txt`. Sarthi reads only the names of open windows, and those names stay on your computer.
 
+Without a `.env` file, Sarthi asks for the key the first time and saves it encrypted on your computer. The ⚙ button changes it later.
+
+To make the Windows download, run `npm run dist`. It ends up in `dist/Sarthi-Windows.zip`, with no key inside. Unzip it and open `Sarthi.exe`. The program file is Electron's own, unchanged, because Windows can block a changed one that has no paid certificate.
+
 To test with a recording instead, run `npm run talk -- path/to/file.wav`.

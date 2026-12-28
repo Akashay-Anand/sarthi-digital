@@ -257,7 +257,7 @@ talkButton.addEventListener("pointercancel", stopListening);
 
 // The space bar works like the button.
 window.addEventListener("keydown", (event) => {
-  if (event.code !== "Space" || ["close", "check", "form", "letter", "guide"].includes(event.target.id)) return;
+  if (event.code !== "Space" || ["close", "change-key", "check", "form", "letter", "guide"].includes(event.target.id)) return;
   event.preventDefault();
   if (!event.repeat) startListening();
 });
@@ -271,6 +271,7 @@ formButton.addEventListener("click", toggleForm);
 letterButton.addEventListener("click", readLetter);
 guideButton.addEventListener("click", toggleGuide);
 window.sarthi.onAlarm(showAlarm);
+document.querySelector("#change-key").addEventListener("click", () => window.sarthi.changeKey());
 document.querySelector("#close").addEventListener("click", () => window.close());
 
 setState("ready");

@@ -35,7 +35,8 @@ h1 {
   font-size: 22px;
 }
 
-#close {
+#close,
+#change-key {
   width: 36px;
   height: 36px;
   border: 0;
@@ -46,7 +47,8 @@ h1 {
   -webkit-app-region: no-drag;
 }
 
-#close:hover {
+#close:hover,
+#change-key:hover {
   background: #f1dfb4;
 }
 
@@ -156,4 +158,55 @@ button:focus-visible {
 #status {
   margin-top: 10px;
   font-size: 17px;
+}
+
+#key-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 18px 18px;
+  overflow-y: auto;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+#key-form .english,
+#key-form small {
+  font-size: 14px;
+}
+
+#key-form input,
+#key-form button {
+  padding: 9px 12px;
+  border: 2px solid #2b2620;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+#key-form button {
+  background: none;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+#key-form #save {
+  background: #2b2620;
+  color: #fff4d9;
+}
+
+#key-form button:disabled {
+  opacity: 0.45;
+}
+
+#key-form small {
+  display: block;
+}
+
+#problem {
+  min-height: 1.4em;
+  color: #a32613;
+  font-size: 16px;
 }

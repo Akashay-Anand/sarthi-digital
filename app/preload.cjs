@@ -10,6 +10,11 @@ contextBridge.exposeInMainWorld("sarthi", {
   startGuide: () => ipcRenderer.invoke("sarthi:start-guide"),
   answerGuide: (audio) => ipcRenderer.invoke("sarthi:answer-guide", audio),
   stopGuide: () => ipcRenderer.invoke("sarthi:stop-guide"),
+  hasKey: () => ipcRenderer.invoke("sarthi:has-key"),
+  saveKey: (key) => ipcRenderer.invoke("sarthi:save-key", key),
+  getKey: () => ipcRenderer.invoke("sarthi:get-key"),
+  changeKey: () => ipcRenderer.invoke("sarthi:change-key"),
+  openSarthi: () => ipcRenderer.invoke("sarthi:open-sarthi"),
   onAlarm: (listener) => ipcRenderer.on("sarthi:alarm", (_event, alarm) => listener(alarm)),
   checkScreen: () => ipcRenderer.invoke("sarthi:check-screen"),
 });

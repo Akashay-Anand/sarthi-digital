@@ -8,9 +8,11 @@ import { createFormTalk } from "../src/form-talk.js";
 import { createGuide } from "../src/guide.js";
 import { alarmText, findRemoteAppNearBank } from "../src/guard.js";
 import { DOCUMENT_EXTENSIONS } from "../src/read-document.js";
+import { keyWorks } from "../src/key-check.js";
 import { speak } from "../src/speak.js";
 import { fromHindi } from "../src/translate.js";
 import { fillForm, openForm, readFields } from "./form-window.js";
+import { loadKey, saveKey } from "./key-store.js";
 import { hidePointer, showPointer } from "./pointer.js";
 
 const WIDTH = 360;
@@ -18,6 +20,7 @@ const HEIGHT = 590;
 const MARGIN = 24;
 const MAX_SCREENSHOT_WIDTH = 1600;
 const GUARD_EVERY_MS = 4_000;
+const SARVAM_DASHBOARD = "https://dashboard.sarvam.ai";
 
 const history = [];
 let languageCode = null; // follows the language the user last spoke
@@ -34,6 +37,7 @@ function createWindow() {
     x: workArea.x + workArea.width - WIDTH - MARGIN,
     y: workArea.y + workArea.height - HEIGHT - MARGIN,
     title: "Sarthi",
+    icon: join(import.meta.dirname, "icon.png"),
     frame: false,
     resizable: false,
     maximizable: false,
@@ -42,7 +46,6 @@ function createWindow() {
     webPreferences: { preload: join(import.meta.dirname, "preload.cjs") },
   });
   window.setAlwaysOnTop(true, "floating");
-  window.loadFile(join(import.meta.dirname, "index.html"));
   window.on("closed", () => app.quit());
   return window;
 }
@@ -252,20 +255,76 @@ function blankOut(image, area, screenArea) {
   return nativeImage.createFromBitmap(pixels, { width, height });
 }
 
-app.whenReady().then(() => {
-  try {
-    process.loadEnvFile(join(app.getAppPath(), ".env"));
-  } catch {
-    console.error("No .env file found. Copy .env.example to .env and add your key.");
+/** Uses the key in .env while developing, or else the one saved on this computer. */
+async function findKey() {
+  if (!app.isPackaged) {
+    try {
+      process.loadEnvFile(join(app.getAppPath(), ".env"));
+    } catch {
+      // No .env file, so Sarthi asks for the key instead.
+    }
   }
+  process.env.SARVAM_API_KEY ||= (await loadKey()) ?? "";
+}
 
+function openPage(window, page) {
+  return window.loadFile(join(import.meta.dirname, page));
+}
+
+ipcMain.handle("sarthi:has-key", () => Boolean(process.env.SARVAM_API_KEY));
+
+ipcMain.handle("sarthi:save-key", async (event, key) => {
+  const previous = process.env.SARVAM_API_KEY;
+  process.env.SARVAM_API_KEY = key;
+  try {
+    if (await keyWorks()) {
+      await saveKey(key);
+      await openPage(BrowserWindow.fromWebContents(event.sender), "index.html");
+      return {};
+    }
+    process.env.SARVAM_API_KEY = previous;
+    return { problem: "refused" };
+  } catch (error) {
+    console.error(error);
+    process.env.SARVAM_API_KEY = previous;
+    return { problem: "failed" };
+  }
+});
+
+ipcMain.handle("sarthi:get-key", () => shell.openExternal(SARVAM_DASHBOARD));
+
+ipcMain.handle("sarthi:change-key", (event) => {
+  closeForm();
+  guide = null;
+  hidePointer();
+  openPage(BrowserWindow.fromWebContents(event.sender), "key.html");
+});
+
+ipcMain.handle("sarthi:open-sarthi", (event) => {
+  if (process.env.SARVAM_API_KEY) openPage(BrowserWindow.fromWebContents(event.sender), "index.html");
+});
+
+// A second double-click brings back the Sarthi that is already open.
+if (app.requestSingleInstanceLock()) {
+  app.whenReady().then(start);
+} else {
+  app.quit();
+}
+
+async function start() {
   // The microphone is the only permission Sarthi asks for.
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow, details) => {
     allow(permission === "media" && !details.mediaTypes?.includes("video"));
   });
 
+  await findKey();
   const window = createWindow();
-  window.webContents.once("did-finish-load", () => keepGuard(window));
-});
+  app.on("second-instance", () => {
+    window.restore();
+    window.focus();
+  });
+  await openPage(window, process.env.SARVAM_API_KEY ? "index.html" : "key.html");
+  keepGuard(window);
+}
 
 app.on("window-all-closed", () => app.quit());

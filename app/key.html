@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>Sarthi</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <span class="face" aria-hidden="true">🙂</span>
+      <h1>Sarthi</h1>
+      <button id="close" type="button" aria-label="बंद करें (close)">✕</button>
+    </header>
+
+    <form id="key-form">
+      <p>सारथी को चालू करने के लिए Sarvam की API key डालिए।</p>
+      <p class="english">Sarthi needs a Sarvam API key. Ask a family member for help if you don't have one.</p>
+      <label for="key">Sarvam API key</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" required />
+      <p id="problem" role="alert"></p>
+      <button id="save" type="submit">चालू कीजिए<small>start</small></button>
+      <button id="get" type="button">key बनाइए<small>get a key from Sarvam</small></button>
+      <button id="back" type="button" hidden>वापस<small>go back</small></button>
+      <p class="english">The key is saved encrypted on this computer, and sent only to Sarvam.</p>
+    </form>
+
+    <script type="module" src="key.js"></script>
+  </body>
+</html>

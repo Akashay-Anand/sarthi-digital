@@ -323,7 +323,7 @@ figcaption {
 }
 
 .cards {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
 }
 
 .cards li,
@@ -406,13 +406,17 @@ details p {
   line-height: 24px;
 }
 
-.waitlist {
+.download {
   background: #2b2620;
   color: #fff;
 }
 
-.waitlist p {
-  margin-block: 16px 32px;
+.download ol {
+  display: grid;
+  gap: 12px;
+  max-width: 680px;
+  margin-block: 24px 32px;
+  padding-left: 24px;
 }
 
 footer {
@@ -441,6 +445,14 @@ footer nav {
 .page p {
   max-width: 680px;
   margin-top: 12px;
+}
+
+.page ul {
+  display: grid;
+  gap: 8px;
+  max-width: 680px;
+  margin-top: 12px;
+  padding-left: 24px;
 }
 
 @media (max-width: 860px) {
