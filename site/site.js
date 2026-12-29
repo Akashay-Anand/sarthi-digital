@@ -41,4 +41,19 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     { rootMargin: "0px 0px -25% 0px" },
   );
   observer.observe(tagline);
+
+  const rising = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add("seen");
+        rising.unobserve(target);
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+  for (const element of document.querySelectorAll("h2, .cards li, .status > div, .sarvam li, .story p, .problem p, details")) {
+    element.classList.add("rise");
+    rising.observe(element);
+  }
 }

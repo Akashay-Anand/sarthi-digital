@@ -40,8 +40,8 @@ html {
 }
 
 body {
-  background: #fff4d9;
-  color: #2b2620;
+  background: #fff1cf;
+  color: #17307a;
   font: 400 18px/28px Poppins, "Nirmala UI", sans-serif;
   text-wrap: pretty;
 }
@@ -151,9 +151,9 @@ nav a:hover {
   align-items: center;
   gap: 8px;
   padding: 12px 24px;
-  border: 2px solid #2b2620;
+  border: 2px solid #17307a;
   border-radius: 12px;
-  background: #2b2620;
+  background: #17307a;
   color: #fff;
   font-family: inherit;
   font-size: 16px;
@@ -164,7 +164,7 @@ nav a:hover {
 }
 
 .button:hover {
-  background: #463e34;
+  background: #24459f;
 }
 
 .button:active {
@@ -183,17 +183,17 @@ nav a:hover {
 }
 
 .button.quiet:hover {
-  background: #f8e6b8;
+  background: #fbdf9d;
 }
 
 .button.light {
   border-color: #fff;
   background: #fff;
-  color: #2b2620;
+  color: #17307a;
 }
 
 .button.light:hover {
-  background: #fff4d9;
+  background: #fff1cf;
 }
 
 :focus-visible {
@@ -233,7 +233,7 @@ nav a:hover {
   position: relative;
   padding: 24px;
   border-radius: 24px;
-  background: #2f6f73;
+  background: #0f6a6b;
 }
 
 .message {
@@ -249,9 +249,9 @@ nav a:hover {
   width: 78%;
   margin: -12px 0 0 auto;
   padding: 12px;
-  border: 2px solid #2b2620;
+  border: 2px solid #17307a;
   border-radius: 16px;
-  background: #fff4d9;
+  background: #fff1cf;
   text-align: center;
 }
 
@@ -272,7 +272,7 @@ nav a:hover {
 }
 
 .heard {
-  color: #6b6255;
+  color: #56607e;
   font-size: 14px;
   line-height: 20px;
 }
@@ -288,7 +288,7 @@ nav a:hover {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #2b2620;
+  background: #17307a;
   color: #fff;
 }
 
@@ -336,7 +336,7 @@ figcaption {
 .cards .icon {
   width: 40px;
   height: 40px;
-  color: #b32c1a;
+  color: #a33d1f;
 }
 
 .cards h3 {
@@ -407,7 +407,7 @@ details p {
 }
 
 .download {
-  background: #2b2620;
+  background: #17307a;
   color: #fff;
 }
 
@@ -455,6 +455,224 @@ footer nav {
   padding-left: 24px;
 }
 
+/* India at dawn: a river ghat and the wheel of a chariot */
+.top {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+
+.dawn {
+  margin-top: -92px; /* starts behind the header */
+  padding-top: 92px;
+  background: #17307a;
+  color: #fff;
+}
+
+.dawn .lead {
+  max-width: 480px;
+}
+
+.brand span {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.top .button,
+.dawn .button:not(.quiet) {
+  border-color: #e7b32e;
+  background: #e7b32e;
+  color: #17307a;
+}
+
+.top .button:hover,
+.dawn .button:not(.quiet):hover {
+  background: #ffd166;
+}
+
+.dawn .button.quiet {
+  border-color: #fff;
+}
+
+.dawn .button.quiet:hover {
+  background: #24459f;
+}
+
+.dawn {
+  overflow: hidden;
+}
+
+.dawn .hero {
+  padding-bottom: 48px;
+}
+
+.dawn figure {
+  position: relative;
+  color: #fff;
+}
+
+.wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 640px;
+  max-width: none;
+  height: auto;
+  margin: -320px 0 0 -320px;
+  opacity: 0.55;
+  animation: turn 60s linear infinite;
+}
+
+.dawn .screen,
+.dawn figcaption {
+  position: relative;
+}
+
+.dawn .screen {
+  border: 2px solid #e7b32e;
+  color: #17307a;
+}
+
+.dawn figcaption {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #17307a;
+}
+
+.title img,
+.dance .mascot {
+  transform-origin: 45% 95%;
+  animation: sway 4s ease-in-out infinite;
+}
+
+.sarthi .mic {
+  margin: 12px;
+  box-shadow: 0 0 0 5px #19b3b1, 0 0 0 9px #9a5b1f, 0 0 0 12px #e7b32e;
+}
+
+.ghat {
+  display: block;
+  width: 100%;
+  min-width: 960px;
+  height: auto;
+}
+
+.border {
+  height: 48px;
+  background: url("border.svg") 0 0 / 80px 48px repeat-x;
+  animation: weave 8s linear infinite;
+}
+
+/* The story of the name, on the red earth of a Warli wall */
+.story {
+  background: #a33d1f;
+  color: #fff4e0;
+}
+
+.story .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.story p {
+  margin-top: 24px;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.dance {
+  position: relative;
+  text-align: center;
+}
+
+.dance .ring {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: turn 48s linear infinite;
+}
+
+.dance .mascot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 38%;
+  height: auto;
+  margin: 28% auto 0;
+}
+
+.dance .note {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sarvam {
+  background: #0f6a6b;
+  color: #fff;
+}
+
+.sarvam ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.sarvam li {
+  padding: 16px;
+  border: 2px solid #e7b32e;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.sarvam strong {
+  display: block;
+  color: #ffd166;
+  font-size: 18px;
+}
+
+/* Sections rise into place as they are reached. site.js adds these classes. */
+.rise {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 800ms cubic-bezier(0.32, 0.72, 0, 1), transform 800ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.rise.seen {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes weave {
+  to {
+    background-position: 80px 0;
+  }
+}
+
 @media (max-width: 860px) {
   h1,
   .tagline p {
@@ -476,6 +694,7 @@ footer nav {
   }
 
   .hero,
+  .story .wrap,
   .cards,
   .status {
     grid-template-columns: 1fr;
@@ -483,6 +702,14 @@ footer nav {
 
   header nav {
     display: none;
+  }
+
+  .sarvam ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ghat {
+    margin-left: -120px;
   }
 
   header .button {
@@ -497,5 +724,13 @@ footer nav {
 
   .button {
     transition: none;
+  }
+
+  .wheel,
+  .border,
+  .ring,
+  .mascot,
+  .title img {
+    animation: none !important;
   }
 }
