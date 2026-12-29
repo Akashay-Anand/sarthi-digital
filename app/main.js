@@ -16,7 +16,7 @@ import { loadKey, saveKey } from "./key-store.js";
 import { hidePointer, showPointer } from "./pointer.js";
 
 const WIDTH = 360;
-const HEIGHT = 590;
+const HEIGHT = 640;
 const MARGIN = 24;
 const MAX_SCREENSHOT_WIDTH = 1600;
 const GUARD_EVERY_MS = 4_000;
@@ -42,7 +42,7 @@ function createWindow() {
     resizable: false,
     maximizable: false,
     alwaysOnTop: true,
-    backgroundColor: "#fff4d9",
+    backgroundColor: "#fff1cf",
     webPreferences: { preload: join(import.meta.dirname, "preload.cjs") },
   });
   window.setAlwaysOnTop(true, "floating");

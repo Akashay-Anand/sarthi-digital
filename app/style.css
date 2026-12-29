@@ -11,9 +11,9 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  border: 2px solid #2b2620;
-  background: #fff4d9;
-  color: #2b2620;
+  border: 2px solid #17307a;
+  background: #fff1cf;
+  color: #17307a;
   font-family: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
   user-select: none;
 }
@@ -26,13 +26,53 @@ header {
   -webkit-app-region: drag;
 }
 
-.face {
-  font-size: 28px;
+.mascot {
+  width: 60px;
+  height: 60px;
+  margin: -4px -2px -6px -6px;
+  transform-origin: 45% 95%;
+  animation: sway 4s ease-in-out infinite;
+}
+
+/* The feather moves more while Sarthi listens, thinks or speaks. */
+[data-state="listening"] .mascot,
+[data-state="speaking"] .mascot {
+  animation-duration: 1.2s;
+}
+
+[data-state="thinking"] .mascot,
+[data-state="checking"] .mascot,
+[data-state="reading"] .mascot {
+  animation-duration: 2s;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot {
+    animation: none;
+  }
 }
 
 h1 {
   flex: 1;
-  font-size: 22px;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+h1 small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 #close,
@@ -49,7 +89,7 @@ h1 {
 
 #close:hover,
 #change-key:hover {
-  background: #f1dfb4;
+  background: #fbdf9d;
 }
 
 main {
@@ -65,7 +105,7 @@ main {
 
 #heard {
   margin-bottom: 12px;
-  color: #6b6255;
+  color: #56607e;
   font-size: 16px;
 }
 
@@ -81,9 +121,11 @@ footer {
 #talk {
   width: 84px;
   height: 84px;
+  margin-top: 14px;
   border: 0;
   border-radius: 50%;
-  background: #2b2620;
+  background: #17307a;
+  box-shadow: 0 0 0 6px #19b3b1, 0 0 0 10px #9a5b1f, 0 0 0 14px #e7b32e; /* the eye of the feather */
   cursor: pointer;
   touch-action: none;
 }
@@ -119,7 +161,7 @@ button:focus-visible {
 
 .tasks button {
   padding: 8px;
-  border: 2px solid #2b2620;
+  border: 2px solid #17307a;
   border-radius: 12px;
   background: none;
   color: inherit;
@@ -134,7 +176,7 @@ button:focus-visible {
 }
 
 .tasks button:hover {
-  background: #f1dfb4;
+  background: #fbdf9d;
 }
 
 .tasks button:disabled {
@@ -152,11 +194,11 @@ button:focus-visible {
 
 [data-state="listening"] #talk {
   background: #c8331f;
-  box-shadow: 0 0 0 10px #c8331f33;
+  box-shadow: 0 0 0 6px #19b3b1, 0 0 0 10px #9a5b1f, 0 0 0 14px #e7b32e, 0 0 0 22px #c8331f40;
 }
 
 #status {
-  margin-top: 10px;
+  margin-top: 22px;
   font-size: 17px;
 }
 
@@ -179,7 +221,7 @@ button:focus-visible {
 #key-form input,
 #key-form button {
   padding: 9px 12px;
-  border: 2px solid #2b2620;
+  border: 2px solid #17307a;
   border-radius: 12px;
   background: #fff;
   color: inherit;
@@ -193,8 +235,8 @@ button:focus-visible {
 }
 
 #key-form #save {
-  background: #2b2620;
-  color: #fff4d9;
+  background: #17307a;
+  color: #fff1cf;
 }
 
 #key-form button:disabled {
