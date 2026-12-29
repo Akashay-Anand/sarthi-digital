@@ -17,7 +17,7 @@ Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
 Built from 25 to 29 December 2026 for the Sarvam Year-End Hackathon.
 
-- [Watch the 21 second demo](https://youtu.be/g0-0KEGTq9Y)
+- [Watch the demo](https://youtu.be/L-gJpYwykpg)
 - [Visit the website](https://sarthi-digital.pages.dev)
 - [Download for Windows](https://github.com/Akashay-Anand/sarthi-digital/releases/latest/download/Sarthi-Windows.zip)
 
