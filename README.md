@@ -4,22 +4,43 @@ A voice partner on your computer screen that helps you in your own language.
 
 Sarthi is for elders and first-time computer users. Instead of asking a stranger to "do it on the computer", they can ask Sarthi.
 
-## What it will do
+## What it does
 
-- **Protect:** warn you aloud when something looks like a scam
-- **Help:** finish everyday tasks, and act only after you say "haan"
-- **Guide:** show you where to click, one step at a time
+- **Answers questions:** hold the button, ask in your own language, and hear the answer
+- **Checks for scams:** looks at your screen when you ask, and says aloud if a message is a trap
+- **Warns about remote access:** speaks up on its own when an app like AnyDesk is open beside a bank page
+- **Shows where to click:** puts a red ring around the next button, one step at a time
+- **Explains letters:** reads a photo or PDF and says what to do and by when
+- **Fills in a form as you talk:** a practice form for now, and only after you say "haan"
 
 Sarthi will never read or type your passwords, PINs, OTPs or captchas.
 
-## Status
-
-Started on 25 December 2026 for the Sarvam Year-End Hackathon. Right now, Sarthi is a small window that stays on top of your screen. Hold the button, ask a question, and it answers aloud. It can also check your screen for scams when you ask, fill in a practice form as you talk, explain a letter in simple words, and show you where to click. If a screen sharing app like AnyDesk is open beside a bank page, it warns you without being asked.
+Built from 25 to 29 December 2026 for the Sarvam Year-End Hackathon.
 
 - [Watch the 21 second demo](https://youtu.be/g0-0KEGTq9Y)
 - [Visit the website](https://sarthi-digital.pages.dev)
+- [Download for Windows](https://github.com/Akashay-Anand/sarthi-digital/releases/latest/download/Sarthi-Windows.zip)
 
-## Try it
+## Sarvam products used
+
+| Product | What it does in Sarthi | Code |
+| --- | --- | --- |
+| Saaras | Turns speech into text and detects the language | `src/listen.js` |
+| Bulbul | Speaks every reply | `src/speak.js` |
+| Sarvam 105B | Puts replies into simple words | `src/think.js` |
+| Prism | Scores scam risk, and checks for a clear "haan" | `src/judge.js` |
+| Dictate | Picks form answers out of what you said | `src/dictate.js` |
+| Mayura | Translates Sarthi's fixed lines into your language | `src/translate.js` |
+| Document AI | Reads letters | `src/read-document.js` |
+| Gemma 4 on Sarvam | Reads the screen and finds the next button | `src/see.js` |
+
+## Try it on Windows
+
+1. [Download the zip](https://github.com/Akashay-Anand/sarthi-digital/releases/latest/download/Sarthi-Windows.zip), extract it, and open `Sarthi.exe`.
+2. Paste your [Sarvam API key](https://dashboard.sarvam.ai). It is saved encrypted on your computer.
+3. Hold the microphone button, speak, then let go.
+
+## Run it from the code
 
 You need Node.js 22.12 or newer and a [Sarvam API key](https://docs.sarvam.ai).
 
